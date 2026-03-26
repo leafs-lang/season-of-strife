@@ -374,14 +374,14 @@ transition: all 0.15s;
 <header>
 <div class="season-label">Season of Strife</div>
 <h1>Many Blades, One Heart</h1>
-<p style="margin-top:0.5rem; font-size:0.9rem; color:var(--dim); font-style:italic;">Strategy & Planning Command Center</p>
+<p style="margin-top:0.5rem; font-size:0.9rem; color:var(--dim); font-style:italic;">Strategy &amp; Planning Command Center</p>
 </header>
 
 <div class="tabs">
-<div class="tab active" onclick="showTab('overview')">Map Overview</div>
-<div class="tab" onclick="showTab('strategy')">Strategy Guide</div>
-<div class="tab" onclick="showTab('planner')">Battle Planner</div>
-<div class="tab" onclick="showTab('checklist')">Mission Checklist</div>
+<div class="tab active" onclick="showTab('overview', event)">Map Overview</div>
+<div class="tab" onclick="showTab('strategy', event)">Strategy Guide</div>
+<div class="tab" onclick="showTab('planner', event)">Battle Planner</div>
+<div class="tab" onclick="showTab('checklist', event)">Mission Checklist</div>
 </div>
 
 <div class="content">
@@ -458,7 +458,7 @@ transition: all 0.15s;
 <div class="strat-icon">⚔️</div>
 <div class="strat-body">
 <h3>East Zone (#627 + #689) — Pincer Risk</h3>
-<p>The East Coastal zone is <strong>contested and surrounded</strong>. Hunters #668 & #565 (NE) can push south while #164 & #650 (South) push north — catching Summoners in a pincer. <strong>Do not overcommit here.</strong> Fall back west if pressured.</p>
+<p>The East Coastal zone is <strong>contested and surrounded</strong>. Hunters #668 &amp; #565 (NE) can push south while #164 &amp; #650 (South) push north — catching Summoners in a pincer. <strong>Do not overcommit here.</strong> Fall back west if pressured.</p>
 </div>
 </div>
 </div>
@@ -512,7 +512,7 @@ transition: all 0.15s;
 </div>
 
 <div id="planner" class="section">
-<div class="strategy-title">Assign Roles & Assignments</div>
+<div class="strategy-title">Assign Roles &amp; Assignments</div>
 <div class="planner-grid">
 <div>
 <div class="planner-col-title blue">Summoners</div>
@@ -626,7 +626,7 @@ transition: all 0.15s;
 </div>
 
 <script>
-function showTab(id) {
+function showTab(id, event) {
 document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
 document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
 document.getElementById(id).classList.add('active');
@@ -634,37 +634,39 @@ event.target.classList.add('active');
 }
 
 function savePlan() {
-const roles = {
+var roles = {
 '#627': document.getElementById('role-627').value,
 '#629': document.getElementById('role-629').value,
 '#638': document.getElementById('role-638').value,
-'#689 ⭐': document.getElementById('role-689').value,
+'#689': document.getElementById('role-689').value,
 };
-const threats = {
+var threats = {
 '#164': document.getElementById('threat-164').value,
-'#668 ⚡': document.getElementById('threat-668').value,
+'#668': document.getElementById('threat-668').value,
 '#565': document.getElementById('threat-565').value,
 '#650': document.getElementById('threat-650').value,
 };
-const notes = document.getElementById('battle-notes').value;
+var notes = document.getElementById('battle-notes').value;
 
-let out = '=== SUMMONER ASSIGNMENTS ===\n';
-for (const [k,v] of Object.entries(roles)) out += `${k}: ${v || 'unassigned'}\n`;
+var out = '=== SUMMONER ASSIGNMENTS ===\n';
+for (var k in roles) out += k + ': ' + (roles[k] || 'unassigned') + '\n';
 out += '\n=== HUNTER THREAT LEVELS ===\n';
-for (const [k,v] of Object.entries(threats)) out += `${k}: ${v || 'unrated'}\n`;
-if (notes.trim()) out += `\n=== BATTLE NOTES ===\n${notes}`;
+for (var k in threats) out += k + ': ' + (threats[k] || 'unrated') + '\n';
+if (notes.trim()) out += '\n=== BATTLE NOTES ===\n' + notes;
 
 document.getElementById('saved-text').textContent = out;
 document.getElementById('saved-output').classList.add('visible');
 }
 
 function clearPlan() {
-['role-627','role-629','role-638','role-689','threat-164','threat-668','threat-565','threat-650'].forEach(id => document.getElementById(id).selectedIndex = 0);
+['role-627','role-629','role-638','role-689','threat-164','threat-668','threat-565','threat-650'].forEach(function(id) {
+document.getElementById(id).selectedIndex = 0;
+});
 document.getElementById('battle-notes').value = '';
 document.getElementById('saved-output').classList.remove('visible');
 }
 
-const checklistData = [
+var checklistData = [
 { title: '🐉 Contest Dragon Boss', desc: 'Send at least one pair to the center zone immediately. Deny Hunters #164 + #650 from reaching it first.' },
 { title: '⭐ Deploy #689 as Roamer', desc: 'Do not anchor your starred player to a static zone — use them to respond to collapsing fronts.' },
 { title: '🎯 Mark #668 as Priority Target', desc: 'Hunter #668 is highlighted green — likely their MVP. Focus them early to disrupt Hunter coordination.' },
@@ -675,15 +677,12 @@ const checklistData = [
 { title: '🔁 Two-Front Pressure', desc: 'Squeeze Hunters between NW push (629+638) and East hold (627+689) to force split attention.' },
 ];
 
-const container = document.getElementById('checklist-items');
-checklistData.forEach((item, i) => {
-const div = document.createElement('div');
+var container = document.getElementById('checklist-items');
+checklistData.forEach(function(item) {
+var div = document.createElement('div');
 div.className = 'checklist-item';
-div.innerHTML = `
-<div class="check-box"></div>
-<div class="check-text"><strong>${item.title}</strong>${item.desc}</div>
-`;
-div.onclick = () => {
+div.innerHTML = '<div class="check-box"></div><div class="check-text"><strong>' + item.title + '</strong>' + item.desc + '</div>';
+div.onclick = function() {
 div.classList.toggle('done');
 div.querySelector('.check-box').textContent = div.classList.contains('done') ? '✓' : '';
 };
