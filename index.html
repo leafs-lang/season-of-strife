@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Season of Strife — Strategy Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@400;600&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+--summoner: #4ab8d4;
+--hunter: #e05c3a;
+--gold: #c9a84c;
+--bg: #0a0e1a;
+--panel: #0f1626;
+--border: #1e2d4a;
+--text: #d4c9b8;
+--dim: #6b7a94;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+background: var(--bg);
+color: var(--text);
+font-family: 'Crimson Pro', serif;
+min-height: 100vh;
+background-image:
+radial-gradient(ellipse at 20% 50%, rgba(74,184,212,0.04) 0%, transparent 60%),
+radial-gradient(ellipse at 80% 50%, rgba(224,92,58,0.04) 0%, transparent 60%);
+}
+
+header {
+text-align: center;
+padding: 2rem 1rem 1rem;
+border-bottom: 1px solid var(--border);
+position: relative;
+}
+
+header::after {
+content: '';
+position: absolute;
+bottom: -1px;
+left: 50%;
+transform: translateX(-50%);
+width: 200px;
+height: 1px;
+background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.season-label {
+font-family: 'Cinzel', serif;
+font-size: 0.75rem;
+letter-spacing: 0.3em;
+color: var(--gold);
+text-transform: uppercase;
+margin-bottom: 0.4rem;
+}
+
+h1 {
+font-family: 'Cinzel Decorative', serif;
+font-size: clamp(1.2rem, 3vw, 2rem);
+color: #fff;
+text-shadow: 0 0 30px rgba(201,168,76,0.4);
+}
+
+.tabs {
+display: flex;
+justify-content: center;
+gap: 0;
+padding: 1.5rem 1rem 0;
+border-bottom: 1px solid var(--border);
+overflow-x: auto;
+}
+
+.tab {
+font-family: 'Cinzel', serif;
+font-size: 0.7rem;
+letter-spacing: 0.15em;
+text-transform: uppercase;
+padding: 0.6rem 1.2rem;
+cursor: pointer;
+border-bottom: 2px solid transparent;
+color: var(--dim);
+transition: all 0.2s;
+white-space: nowrap;
+}
+
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+.content { max-width: 900px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+
+.section { display: none; }
+.section.active { display: block; }
+
+.map-grid {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 0.75rem;
+margin-bottom: 1.5rem;
+}
+
+.zone-card {
+background: var(--panel);
+border: 1px solid var(--border);
+border-radius: 6px;
+padding: 0.9rem 1rem;
+position: relative;
+overflow: hidden;
+transition: border-color 0.2s;
+}
+
+.zone-card::before {
+content: '';
+position: absolute;
+top: 0; left: 0;
+width: 3px; height: 100%;
+}
+
+.zone-card.summoner::before { background: var(--summoner); }
+.zone-card.hunter::before { background: var(--hunter); }
+.zone-card.contested::before { background: linear-gradient(180deg, var(--summoner), var(--hunter)); }
+.zone-card.center::before { background: var(--gold); }
+
+.zone-card:hover { border-color: #2e4060; }
+
+.zone-name {
+font-family: 'Cinzel', serif;
+font-size: 0.65rem;
+letter-spacing: 0.2em;
+text-transform: uppercase;
+color: var(--dim);
+margin-bottom: 0.3rem;
+}
+
+.zone-players {
+font-size: 1rem;
+font-weight: 600;
+color: var(--text);
+margin-bottom: 0.4rem;
+}
+
+.zone-tag {
+display: inline-block;
+font-size: 0.65rem;
+padding: 0.15rem 0.5rem;
+border-radius: 20px;
+font-family: 'Cinzel', serif;
+letter-spacing: 0.1em;
+}
+
+.tag-summoner { background: rgba(74,184,212,0.15); color: var(--summoner); }
+.tag-hunter { background: rgba(224,92,58,0.15); color: var(--hunter); }
+.tag-contested { background: rgba(201,168,76,0.15); color: var(--gold); }
+.tag-priority { background: rgba(255,60,60,0.15); color: #ff6b6b; }
+
+.strategy-section { margin-bottom: 2rem; }
+
+.strategy-title {
+font-family: 'Cinzel', serif;
+font-size: 0.7rem;
+letter-spacing: 0.25em;
+text-transform: uppercase;
+color: var(--gold);
+margin-bottom: 0.8rem;
+display: flex;
+align-items: center;
+gap: 0.5rem;
+}
+
+.strategy-title::after {
+content: '';
+flex: 1;
+height: 1px;
+background: linear-gradient(90deg, var(--border), transparent);
+}
+
+.strat-card {
+background: var(--panel);
+border: 1px solid var(--border);
+border-radius: 6px;
+padding: 1rem 1.1rem;
+margin-bottom: 0.6rem;
+display: flex;
+gap: 1rem;
+align-items: flex-start;
+}
+
+.strat-icon {
+font-size: 1.3rem;
+flex-shrink: 0;
+margin-top: 0.1rem;
+}
+
+.strat-body { flex: 1; }
+
+.strat-card h3 {
+font-family: 'Cinzel', serif;
+font-size: 0.8rem;
+letter-spacing: 0.1em;
+color: #fff;
+margin-bottom: 0.35rem;
+}
+
+.strat-card p {
+font-size: 0.9rem;
+line-height: 1.6;
+color: var(--dim);
+}
+
+.strat-card p strong { color: var(--text); }
+
+.priority-high { border-left: 2px solid #ff6b6b; }
+.priority-med { border-left: 2px solid var(--gold); }
+.priority-low { border-left: 2px solid var(--dim); }
+
+.planner-grid {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 1rem;
+margin-bottom: 1.5rem;
+}
+
+.planner-col-title {
+font-family: 'Cinzel', serif;
+font-size: 0.65rem;
+letter-spacing: 0.25em;
+text-transform: uppercase;
+padding: 0.5rem 0;
+margin-bottom: 0.75rem;
+border-bottom: 1px solid var(--border);
+}
+
+.planner-col-title.blue { color: var(--summoner); }
+.planner-col-title.red { color: var(--hunter); }
+
+.player-row {
+display: flex;
+align-items: center;
+gap: 0.5rem;
+margin-bottom: 0.6rem;
+}
+
+.player-badge {
+font-family: 'Cinzel', serif;
+font-size: 0.75rem;
+font-weight: 600;
+padding: 0.2rem 0.6rem;
+border-radius: 4px;
+min-width: 70px;
+text-align: center;
+}
+
+.badge-s { background: rgba(74,184,212,0.15); color: var(--summoner); border: 1px solid rgba(74,184,212,0.3); }
+.badge-h { background: rgba(224,92,58,0.15); color: var(--hunter); border: 1px solid rgba(224,92,58,0.3); }
+.badge-gold { background: rgba(201,168,76,0.2); color: var(--gold); border: 1px solid rgba(201,168,76,0.4); }
+
+.role-select {
+flex: 1;
+background: var(--panel);
+border: 1px solid var(--border);
+border-radius: 4px;
+color: var(--text);
+font-family: 'Crimson Pro', serif;
+font-size: 0.85rem;
+padding: 0.25rem 0.5rem;
+appearance: none;
+cursor: pointer;
+}
+
+.role-select:focus { outline: none; border-color: var(--gold); }
+
+.notes-area {
+background: var(--panel);
+border: 1px solid var(--border);
+border-radius: 6px;
+color: var(--text);
+font-family: 'Crimson Pro', serif;
+font-size: 0.9rem;
+padding: 0.75rem;
+width: 100%;
+min-height: 100px;
+resize: vertical;
+line-height: 1.5;
+}
+
+.notes-area:focus { outline: none; border-color: var(--gold); }
+.notes-area::placeholder { color: var(--dim); }
+
+.action-row {
+display: flex;
+gap: 0.75rem;
+margin-top: 1rem;
+flex-wrap: wrap;
+}
+
+.btn {
+font-family: 'Cinzel', serif;
+font-size: 0.65rem;
+letter-spacing: 0.15em;
+text-transform: uppercase;
+padding: 0.55rem 1.2rem;
+border-radius: 4px;
+cursor: pointer;
+border: none;
+transition: all 0.2s;
+}
+
+.btn-primary { background: var(--gold); color: var(--bg); }
+.btn-primary:hover { background: #d4b560; }
+.btn-secondary { background: transparent; color: var(--dim); border: 1px solid var(--border); }
+.btn-secondary:hover { border-color: var(--dim); color: var(--text); }
+
+.saved-plan {
+background: var(--panel);
+border: 1px solid var(--border);
+border-radius: 6px;
+padding: 1rem;
+margin-top: 1rem;
+display: none;
+}
+
+.saved-plan.visible { display: block; }
+
+.saved-plan h4 {
+font-family: 'Cinzel', serif;
+font-size: 0.65rem;
+letter-spacing: 0.2em;
+text-transform: uppercase;
+color: var(--gold);
+margin-bottom: 0.5rem;
+}
+
+.saved-plan p { font-size: 0.9rem; line-height: 1.7; color: var(--text); white-space: pre-wrap; }
+
+.checklist-item {
+display: flex;
+align-items: flex-start;
+gap: 0.75rem;
+padding: 0.65rem 0;
+border-bottom: 1px solid var(--border);
+cursor: pointer;
+}
+
+.checklist-item:last-child { border-bottom: none; }
+
+.check-box {
+width: 16px;
+height: 16px;
+border: 1px solid var(--dim);
+border-radius: 3px;
+flex-shrink: 0;
+margin-top: 0.1rem;
+display: flex;
+align-items: center;
+justify-content: center;
+transition: all 0.15s;
+}
+
+.checklist-item.done .check-box { background: var(--gold); border-color: var(--gold); }
+.checklist-item.done .check-text { text-decoration: line-through; color: var(--dim); }
+
+.check-text { font-size: 0.9rem; line-height: 1.5; }
+.check-text strong { font-size: 0.75rem; font-family: 'Cinzel', serif; letter-spacing: 0.1em; display: block; color: var(--text); margin-bottom: 0.15rem; }
+
+@media (max-width: 600px) {
+.map-grid, .planner-grid { grid-template-columns: 1fr; }
+.tabs { justify-content: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="season-label">Season of Strife</div>
+<h1>Many Blades, One Heart</h1>
+<p style="margin-top:0.5rem; font-size:0.9rem; color:var(--dim); font-style:italic;">Strategy & Planning Command Center</p>
+</header>
+
+<div class="tabs">
+<div class="tab active" onclick="showTab('overview')">Map Overview</div>
+<div class="tab" onclick="showTab('strategy')">Strategy Guide</div>
+<div class="tab" onclick="showTab('planner')">Battle Planner</div>
+<div class="tab" onclick="showTab('checklist')">Mission Checklist</div>
+</div>
+
+<div class="content">
+
+<div id="overview" class="section active">
+<div class="strategy-title">Current Territory Control</div>
+<div class="map-grid">
+<div class="zone-card summoner">
+<div class="zone-name">Northwest — Volcano Region</div>
+<div class="zone-players">#629 + #638</div>
+<span class="zone-tag tag-summoner">Summoner Hold</span>
+</div>
+<div class="zone-card hunter">
+<div class="zone-name">Northeast — Red Highlands</div>
+<div class="zone-players">#668 + #565</div>
+<span class="zone-tag tag-hunter">Hunter Hold</span>
+</div>
+<div class="zone-card contested">
+<div class="zone-name">East — Coastal Bluffs</div>
+<div class="zone-players">#627 + #689</div>
+<span class="zone-tag tag-contested">Contested</span>
+</div>
+<div class="zone-card hunter">
+<div class="zone-name">South — Lower Shores</div>
+<div class="zone-players">#164 + #650</div>
+<span class="zone-tag tag-hunter">Hunter Hold</span>
+</div>
+<div class="zone-card center">
+<div class="zone-name">Center — Dragon's Throne</div>
+<div class="zone-players">Boss Spawned 🐉</div>
+<span class="zone-tag tag-priority">HIGH PRIORITY</span>
+</div>
+<div class="zone-card summoner">
+<div class="zone-name">West — Island Approach</div>
+<div class="zone-players">Summoner territory</div>
+<span class="zone-tag tag-summoner">Summoner Hold</span>
+</div>
+</div>
+
+<div class="strategy-title">Roster at a Glance</div>
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+<div style="background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:1rem;">
+<div style="font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--summoner);margin-bottom:0.6rem;">Summoners</div>
+<div style="font-size:0.9rem;line-height:2;color:var(--dim);">
+#627 — East Zone<br>
+#629 — NW Zone<br>
+#638 — NW Zone<br>
+<span style="color:var(--gold);">★</span> #689 — East Zone <span style="font-size:0.75rem;color:var(--gold);">(starred)</span>
+</div>
+</div>
+<div style="background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:1rem;">
+<div style="font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--hunter);margin-bottom:0.6rem;">Hunters</div>
+<div style="font-size:0.9rem;line-height:2;color:var(--dim);">
+#164 — South Zone<br>
+<span style="color:#4cd44c;">#668</span> — NE Zone <span style="font-size:0.75rem;color:#4cd44c;">(active/highlighted)</span><br>
+#565 — NE Zone<br>
+#650 — South Zone
+</div>
+</div>
+</div>
+</div>
+
+<div id="strategy" class="section">
+<div class="strategy-section">
+<div class="strategy-title">🔴 Immediate Threats</div>
+<div class="strat-card priority-high">
+<div class="strat-icon">🐉</div>
+<div class="strat-body">
+<h3>Central Dragon Boss — Contest or Deny</h3>
+<p>The dragon in the center is <strong>the single most important objective</strong>. Whichever team secures it gains a massive power spike. The Hunters (#164 + #650 in the south) have a direct path to it. Summoners must move <strong>#627 or #689 westward</strong> from the East zone immediately to contest.</p>
+</div>
+</div>
+<div class="strat-card priority-high">
+<div class="strat-icon">⚔️</div>
+<div class="strat-body">
+<h3>East Zone (#627 + #689) — Pincer Risk</h3>
+<p>The East Coastal zone is <strong>contested and surrounded</strong>. Hunters #668 & #565 (NE) can push south while #164 & #650 (South) push north — catching Summoners in a pincer. <strong>Do not overcommit here.</strong> Fall back west if pressured.</p>
+</div>
+</div>
+</div>
+
+<div class="strategy-section">
+<div class="strategy-title">🟡 Mid-Term Priorities</div>
+<div class="strat-card priority-med">
+<div class="strat-icon">🗺️</div>
+<div class="strat-body">
+<h3>NW Hold — Reinforce and Expand</h3>
+<p>#629 + #638 hold the Volcano (NW) zone securely. Use them to <strong>push east</strong> toward the red NE zone and apply pressure on #668 + #565. A two-front squeeze forces Hunters to split attention.</p>
+</div>
+</div>
+<div class="strat-card priority-med">
+<div class="strat-icon">🛡️</div>
+<div class="strat-body">
+<h3>Deny the Southern Pairing</h3>
+<p>Hunters #164 + #650 control the lower south and have a clean route to the center. Summoners should <strong>set a trap or ambush at the south-center border</strong> before they can reach the dragon. Coordinate #689 (starred player — likely your strongest) as the anchor.</p>
+</div>
+</div>
+</div>
+
+<div class="strategy-section">
+<div class="strategy-title">🔵 Summoner-Specific Tactics</div>
+<div class="strat-card priority-low">
+<div class="strat-icon">⭐</div>
+<div class="strat-body">
+<h3>Deploy #689 (Starred) as Flex Player</h3>
+<p>The gold star on #689 suggests they're a high-value or MVP player. <strong>Don't lock them in a static zone.</strong> Use them as a roamer — respond to whichever lane collapses first.</p>
+</div>
+</div>
+<div class="strat-card priority-low">
+<div class="strat-icon">🌊</div>
+<div class="strat-body">
+<h3>Use West Island Approach as Fallback</h3>
+<p>The western island territory has no contested marker. Use it as a <strong>safe rally point</strong> to regroup after trades. Don't let Hunters reach it or you lose your resupply corridor.</p>
+</div>
+</div>
+</div>
+
+<div class="strategy-section">
+<div class="strategy-title">🔴 Hunter Threat Assessment</div>
+<div class="strat-card priority-high">
+<div class="strat-icon">🎯</div>
+<div class="strat-body">
+<h3>#668 — Watch This Player (Green Highlight)</h3>
+<p>Hunter #668 is highlighted in green on the roster — likely their <strong>highest performer or kill leader</strong>. They're positioned in NE with #565. Expect #668 to be aggressive. Target them early if possible — removing their star player disrupts Hunter coordination.</p>
+</div>
+</div>
+</div>
+</div>
+
+<div id="planner" class="section">
+<div class="strategy-title">Assign Roles & Assignments</div>
+<div class="planner-grid">
+<div>
+<div class="planner-col-title blue">Summoners</div>
+<div class="player-row">
+<span class="player-badge badge-s">#627</span>
+<select class="role-select" id="role-627">
+<option>— assign role —</option>
+<option>Dragon Contest</option>
+<option>East Hold</option>
+<option>Roamer / Flex</option>
+<option>South Denial</option>
+<option>Support #689</option>
+</select>
+</div>
+<div class="player-row">
+<span class="player-badge badge-s">#629</span>
+<select class="role-select" id="role-629">
+<option>— assign role —</option>
+<option>NW Anchor</option>
+<option>NE Push</option>
+<option>Dragon Contest</option>
+<option>Roamer / Flex</option>
+</select>
+</div>
+<div class="player-row">
+<span class="player-badge badge-s">#638</span>
+<select class="role-select" id="role-638">
+<option>— assign role —</option>
+<option>NW Anchor</option>
+<option>NE Push</option>
+<option>Dragon Contest</option>
+<option>Roamer / Flex</option>
+</select>
+</div>
+<div class="player-row">
+<span class="player-badge badge-gold">#689 ⭐</span>
+<select class="role-select" id="role-689">
+<option>— assign role —</option>
+<option>MVP Roamer</option>
+<option>Dragon Contest</option>
+<option>Counter #668</option>
+<option>East Hold</option>
+<option>South Denial</option>
+</select>
+</div>
+</div>
+<div>
+<div class="planner-col-title red">Hunters (Opponents)</div>
+<div class="player-row">
+<span class="player-badge badge-h">#164</span>
+<select class="role-select" id="threat-164">
+<option>— threat level —</option>
+<option>Low threat</option>
+<option>Medium threat</option>
+<option>High threat</option>
+<option>Priority target</option>
+</select>
+</div>
+<div class="player-row">
+<span class="player-badge badge-h" style="color:#4cd44c;border-color:#4cd44c;">#668 ⚡</span>
+<select class="role-select" id="threat-668">
+<option>— threat level —</option>
+<option>Low threat</option>
+<option>Medium threat</option>
+<option value="high" selected>High threat</option>
+<option>Priority target</option>
+</select>
+</div>
+<div class="player-row">
+<span class="player-badge badge-h">#565</span>
+<select class="role-select" id="threat-565">
+<option>— threat level —</option>
+<option>Low threat</option>
+<option>Medium threat</option>
+<option>High threat</option>
+<option>Priority target</option>
+</select>
+</div>
+<div class="player-row">
+<span class="player-badge badge-h">#650</span>
+<select class="role-select" id="threat-650">
+<option>— threat level —</option>
+<option>Low threat</option>
+<option>Medium threat</option>
+<option>High threat</option>
+<option>Priority target</option>
+</select>
+</div>
+</div>
+</div>
+
+<div class="strategy-title">Battle Notes</div>
+<textarea class="notes-area" id="battle-notes" placeholder="Write your battle plan, comms notes, or strategy details here..."></textarea>
+
+<div class="action-row">
+<button class="btn btn-primary" onclick="savePlan()">Save Plan</button>
+<button class="btn btn-secondary" onclick="clearPlan()">Clear</button>
+</div>
+
+<div class="saved-plan" id="saved-output">
+<h4>Saved Battle Plan</h4>
+<p id="saved-text"></p>
+</div>
+</div>
+
+<div id="checklist" class="section">
+<div class="strategy-title">Pre-Battle Checklist</div>
+<div id="checklist-items"></div>
+</div>
+
+</div>
+
+<script>
+function showTab(id) {
+document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+event.target.classList.add('active');
+}
+
+function savePlan() {
+const roles = {
+'#627': document.getElementById('role-627').value,
+'#629': document.getElementById('role-629').value,
+'#638': document.getElementById('role-638').value,
+'#689 ⭐': document.getElementById('role-689').value,
+};
+const threats = {
+'#164': document.getElementById('threat-164').value,
+'#668 ⚡': document.getElementById('threat-668').value,
+'#565': document.getElementById('threat-565').value,
+'#650': document.getElementById('threat-650').value,
+};
+const notes = document.getElementById('battle-notes').value;
+
+let out = '=== SUMMONER ASSIGNMENTS ===\n';
+for (const [k,v] of Object.entries(roles)) out += `${k}: ${v || 'unassigned'}\n`;
+out += '\n=== HUNTER THREAT LEVELS ===\n';
+for (const [k,v] of Object.entries(threats)) out += `${k}: ${v || 'unrated'}\n`;
+if (notes.trim()) out += `\n=== BATTLE NOTES ===\n${notes}`;
+
+document.getElementById('saved-text').textContent = out;
+document.getElementById('saved-output').classList.add('visible');
+}
+
+function clearPlan() {
+['role-627','role-629','role-638','role-689','threat-164','threat-668','threat-565','threat-650'].forEach(id => document.getElementById(id).selectedIndex = 0);
+document.getElementById('battle-notes').value = '';
+document.getElementById('saved-output').classList.remove('visible');
+}
+
+const checklistData = [
+{ title: '🐉 Contest Dragon Boss', desc: 'Send at least one pair to the center zone immediately. Deny Hunters #164 + #650 from reaching it first.' },
+{ title: '⭐ Deploy #689 as Roamer', desc: 'Do not anchor your starred player to a static zone — use them to respond to collapsing fronts.' },
+{ title: '🎯 Mark #668 as Priority Target', desc: 'Hunter #668 is highlighted green — likely their MVP. Focus them early to disrupt Hunter coordination.' },
+{ title: '🛡️ Anchor NW with #629 + #638', desc: 'Volcano region is secured — reinforce it and prepare to push east toward NE Hunter territory.' },
+{ title: '⚠️ Avoid East Zone Pincer', desc: 'The East Coastal zone (where #627 + #689 are) can be flanked from NE and South. Have an escape route west.' },
+{ title: '🌊 Secure West Fallback Route', desc: 'Ensure the western island approach remains in Summoner control as a rally/resupply point.' },
+{ title: '📡 Coordinate South Denial', desc: 'Prevent Hunters #164 + #650 from pushing through the south toward the center dragon.' },
+{ title: '🔁 Two-Front Pressure', desc: 'Squeeze Hunters between NW push (629+638) and East hold (627+689) to force split attention.' },
+];
+
+const container = document.getElementById('checklist-items');
+checklistData.forEach((item, i) => {
+const div = document.createElement('div');
+div.className = 'checklist-item';
+div.innerHTML = `
+<div class="check-box"></div>
+<div class="check-text"><strong>${item.title}</strong>${item.desc}</div>
+`;
+div.onclick = () => {
+div.classList.toggle('done');
+div.querySelector('.check-box').textContent = div.classList.contains('done') ? '✓' : '';
+};
+container.appendChild(div);
+});
+</script>
+</body>
+</html>
